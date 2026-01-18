@@ -1,0 +1,18 @@
+spring:
+  main:
+    web-application-type: reactive
+  application:
+    name: smartload-planner
+  webflux:
+    timeout: 2s
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+server:
+  port: 8080  
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
