@@ -2,39 +2,19 @@
 
 The **SmartLoad Optimizer** is a high-performance Java service designed to maximize truck load and revenue. It solves a multi-dimensional constrained optimization problem by selecting the most profitable combination of orders while adhering to physical truck capacities, geographical lane consistency, and hazmat isolation rules.
 
-## 🚀 Architectural Design & Algorithms
-
-### 1. The Optimization Problem
-This is a variation of the **0/1 Knapsack Problem** with multiple constraints (Weight and Volume) and compatibility rules (Hazmat and Route). Given $N$ orders, there are $2^N$ possible combinations.
-
-### 2. Iterative Bitmask Dynamic Programming (DP)
-For the assessment constraint of $N \le 22$, we use an **Iterative Bitmask DP** approach rather than a recursive one.
-* **Bitmasking:** We represent each subset of orders as an integer "mask" where the $i$-th bit represents the inclusion of the $i$-th order.
-* **Complexity:** $O(N \cdot 2^N)$. With $N=22$, this results in approximately 4.1 million states—a volume easily handled by the JVM within the **800ms** limit.
-* **Why Iterative?** Iterative DP avoids method call stack overhead (preventing `StackOverflowError`) and provides better CPU cache locality compared to a `HashMap`-based memoization.
-
-### 3. High-Performance Memoization
-Instead of using object-heavy structures like `Map<StateKey, Long>`, this service uses **primitive `long[]` arrays** for memoization.
-* **Direct Access:** Accessing `dp[mask]` is an $O(1)$ memory offset calculation.
-* **Zero GC Pressure:** By allocating the array once at the start of the optimization, we avoid creating millions of short-lived objects, preventing Garbage Collection pauses that could breach the latency SLA.
-
-### 4. Constraint Enforcement
-* **Lane Grouping:** Orders are grouped by their Origin-Destination pair. The optimizer runs on each lane independently to ensure "Headhaul Lane" consistency.
-* **Hazmat Isolation:** The algorithm uses a "Leader" strategy. The first order added to a subset sets the `is_hazmat` requirement for that load. Any subsequent order with a conflicting hazmat status is pruned.
-
-## 🛠 Prerequisites
+## Prerequisites
 
 - Java 21
 - Maven 3.9+
 - Docker & Docker Compose
 
-## 🏃 How to run
+## How to run
 ```bash
-git clone <your-repo>
-cd smartload-planner
+git clone git@github.com:anasMtukur/smartload.git
+cd smartload
 docker compose up --build
 ```
-# → Service will be available at http://localhost:8080
+### → Service will be available at http://localhost:8080
 
 ### Running Locally
 ```bash
@@ -45,9 +25,9 @@ docker compose up --build
 ```bash
 docker-compose up --build
 ```
-# → The API will be available at http://localhost:8080.
+### → The API will be available at http://localhost:8080.
 
-## 🧪 Test Coverage & Quality
+## Test Coverage & Quality
 The solution includes a comprehensive test suite using JUnit 5, Mockito, and AssertJ.
 
 OptimizerTest: Verifies the combinatorial logic, optimal packing, and strict Hazmat isolation.
@@ -61,9 +41,9 @@ Code Coverage: Verified via JaCoCo. To generate a report locally:
 ```bash
 ./mvnw clean test
 ```
-Report located at: target/site/jacoco/index.html
+### → Report located at: target/site/jacoco/index.html
 
-## 📖 API Usage
+## API Usage
 
 ### Sample Request
 ```bash
@@ -92,6 +72,6 @@ curl -X POST http://localhost:8080/api/v1/load-optimizer/optimize \
 
 - utilization_weight_percent: Percentage rounded to 2 decimal places.
 
-## 📈 Monitoring
+## Monitoring
 
 Metrics are exposed via Spring Actuator: GET http://localhost:8080/actuator/metrics/optimizer.execution.time
